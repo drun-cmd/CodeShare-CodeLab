@@ -5,311 +5,89 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CodeShare CodeLab</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-
-body{
- background:#080d18;
- color:#e8efff;
- font-family:Arial,sans-serif;
- min-height:100vh
-}
-
-header{
- padding:16px 20px;
- background:#101827;
- border-bottom:1px solid #26334a;
- display:flex;
- align-items:center;
- justify-content:space-between;
- gap:12px;
- flex-wrap:wrap
-}
-
+body{background:#080d18;color:#e8efff;font-family:Arial,sans-serif;min-height:100vh}
+header{padding:16px 20px;background:#101827;border-bottom:1px solid #26334a;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{font-size:21px;font-weight:bold}
 .logo span{color:#55a5ff}
-
-.header-right{
- display:flex;
- align-items:center;
- gap:10px
-}
-
-main{
- padding:18px;
- max-width:1300px;
- margin:auto
-}
-
-.toolbar{
- display:flex;
- gap:10px;
- flex-wrap:wrap;
- margin-bottom:14px
-}
-
-select,button,input{
- background:#17243a;
- color:white;
- border:1px solid #344661;
- border-radius:8px;
- padding:11px 15px;
- font-size:14px
-}
-
+.header-right{display:flex;align-items:center;gap:10px}
+main{padding:18px;max-width:1300px;margin:auto}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+select,button,input{background:#17243a;color:white;border:1px solid #344661;border-radius:8px;padding:11px 15px;font-size:14px}
 button{cursor:pointer}
 button:hover{background:#263b5c}
-
-.run{
- background:#1674db;
- border:0;
- font-weight:bold
-}
-
-.account-btn{
- background:#1674db;
- border:0;
- font-weight:bold
-}
-
-.workspace{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:14px
-}
-
-.panel{
- background:#101827;
- border:1px solid #26334a;
- border-radius:12px;
- overflow:hidden;
- min-width:0
-}
-
-.panel-title{
- padding:13px 15px;
- border-bottom:1px solid #26334a;
- font-weight:bold
-}
-
-textarea{
- width:100%;
- height:420px;
- resize:vertical;
- background:#080d18;
- color:#b9d8ff;
- border:0;
- outline:none;
- padding:17px;
- font:14px/1.6 monospace;
- tab-size:2
-}
-
-iframe{
- width:100%;
- height:420px;
- background:white;
- border:0
-}
-
-.console{
- margin-top:14px;
- background:#101827;
- border:1px solid #26334a;
- border-radius:12px;
- min-height:110px
-}
-
-.console pre{
- padding:15px;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
- color:#9be7ae;
- font:13px/1.6 monospace
-}
-
-.status{
- color:#8fa4c4;
- font-size:12px
-}
-
-.input-box{
- display:none;
- margin-top:14px;
- padding:15px;
- background:#101827;
- border:1px solid #344661;
- border-radius:12px
-}
-
-.input-box label{
- display:block;
- margin-bottom:10px
-}
-
-.input-row{
- display:flex;
- gap:8px
-}
-
-.input-row input{
- flex:1;
- min-width:0
-}
-
-.input-row button{
- background:#1674db;
- border:0
-}
+.run,.account-btn,.primary{background:#1674db;border:0;font-weight:bold}
+.workspace{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.panel{background:#101827;border:1px solid #26334a;border-radius:12px;overflow:hidden;min-width:0}
+.panel-title{padding:13px 15px;border-bottom:1px solid #26334a;font-weight:bold}
+textarea{width:100%;height:420px;resize:vertical;background:#080d18;color:#b9d8ff;border:0;outline:none;padding:17px;font:14px/1.6 monospace;tab-size:2}
+iframe{width:100%;height:420px;background:white;border:0}
+.console{margin-top:14px;background:#101827;border:1px solid #26334a;border-radius:12px;min-height:110px}
+.console pre{padding:15px;white-space:pre-wrap;overflow-wrap:anywhere;color:#9be7ae;font:13px/1.6 monospace}
+.status{color:#8fa4c4;font-size:12px}
+.input-box{display:none;margin-top:14px;padding:15px;background:#101827;border:1px solid #344661;border-radius:12px}
+.input-box label{display:block;margin-bottom:10px}
+.input-row{display:flex;gap:8px}
+.input-row input{flex:1;min-width:0}
+.input-row button{background:#1674db;border:0}
 
 /* ACCOUNT */
-
-.modal{
- display:none;
- position:fixed;
- inset:0;
- z-index:1000;
- background:#000b;
- align-items:center;
- justify-content:center;
- padding:15px
-}
-
+.modal{display:none;position:fixed;inset:0;z-index:1000;background:#000c;align-items:center;justify-content:center;padding:15px;overflow-y:auto}
 .modal.active{display:flex}
-
-.auth-card{
- width:100%;
- max-width:410px;
- background:#101827;
- border:1px solid #344661;
- border-radius:16px;
- padding:22px;
- box-shadow:0 20px 70px #0009
-}
-
-.auth-header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-bottom:20px
-}
-
+.auth-card{width:100%;max-width:470px;background:#101827;border:1px solid #344661;border-radius:18px;padding:22px;box-shadow:0 20px 70px #0009;margin:auto}
+.auth-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
 .auth-header h2{font-size:21px}
-
-.close-btn{
- border:0;
- padding:6px 10px;
- font-size:20px
-}
-
-.auth-tabs{
- display:flex;
- gap:8px;
- margin-bottom:18px
-}
-
-.auth-tabs button{
- flex:1
-}
-
-.auth-tabs button.active{
- background:#1674db;
- border-color:#1674db
-}
-
-.auth-form{
- display:flex;
- flex-direction:column;
- gap:12px
-}
-
-.auth-form input{
- width:100%;
- background:#080d18
-}
-
-.auth-submit{
- background:#1674db;
- border:0;
- font-weight:bold;
- padding:13px
-}
-
-.auth-message{
- color:#9be7ae;
- font-size:13px;
- line-height:1.5;
- margin-top:12px;
- overflow-wrap:anywhere
-}
-
+.close-btn{border:0;padding:6px 10px;font-size:20px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:18px}
+.auth-tabs button{flex:1}
+.auth-tabs button.active{background:#1674db;border-color:#1674db}
+.auth-form{display:flex;flex-direction:column;gap:12px}
+.auth-form input{width:100%;background:#080d18}
+.auth-submit{background:#1674db;border:0;font-weight:bold;padding:13px}
+.auth-message{color:#9be7ae;font-size:13px;line-height:1.5;margin-top:12px;overflow-wrap:anywhere}
 .auth-error{color:#ff8585}
-
-.auth-small{
- color:#8fa4c4;
- font-size:12px;
- line-height:1.5;
- margin-top:12px
-}
-
-.text-btn{
- background:none;
- border:0;
- color:#70b5ff;
- padding:5px 0;
- text-align:left
-}
-
-.profile{
- display:none
-}
-
-.profile-info{
- background:#080d18;
- border:1px solid #26334a;
- border-radius:10px;
- padding:14px;
- margin-bottom:15px;
- overflow-wrap:anywhere
-}
-
-.profile-info p{
- margin:9px 0;
- font-size:14px
-}
-
-.profile-info span{color:#8fa4c4}
-
-.profile-email{
- color:#70b5ff;
- font-size:13px;
- margin-top:5px
-}
-
-.logout-btn{
- width:100%;
- background:#512d39;
- border-color:#75404d
-}
-
+.auth-small{color:#8fa4c4;font-size:12px;line-height:1.5;margin-top:12px}
+.text-btn{background:none;border:0;color:#70b5ff;padding:8px 0;text-align:left}
+.profile{display:none}
+.profile-hero{background:linear-gradient(135deg,#123c72,#17243a 70%);border:1px solid #315987;border-radius:14px;padding:20px;margin-bottom:15px}
+.avatar{width:58px;height:58px;border-radius:18px;background:#237fe0;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:bold;margin-bottom:14px}
+.profile-hero h3{font-size:21px;margin-bottom:6px}
+.profile-email{color:#b6d5ff;font-size:13px;overflow-wrap:anywhere}
+.plan-badge{display:inline-block;margin-top:13px;padding:7px 12px;border-radius:20px;background:#0b2949;color:#83c1ff;font-size:12px;font-weight:bold}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}
+.stat-card{background:#080d18;border:1px solid #26334a;border-radius:12px;padding:15px;min-width:0}
+.stat-icon{font-size:20px;margin-bottom:9px}
+.stat-label{font-size:12px;color:#8fa4c4;margin-bottom:7px}
+.stat-value{font-size:19px;font-weight:bold;overflow-wrap:anywhere}
+.profile-details{background:#080d18;border:1px solid #26334a;border-radius:12px;padding:15px;margin-bottom:15px}
+.profile-details h4{margin-bottom:13px}
+.detail-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #202d41;font-size:13px}
+.detail-row:last-child{border:0}
+.detail-row span:first-child{color:#8fa4c4}
+.detail-row strong{text-align:right;overflow-wrap:anywhere}
+.profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.profile-actions button{width:100%}
+.logout-btn{background:#512d39;border-color:#75404d}
+.refresh-btn{background:#17243a}
+.profile-note{font-size:12px;color:#8fa4c4;line-height:1.5;margin-top:13px}
 @media(max-width:750px){
  .workspace{grid-template-columns:1fr}
  textarea{height:300px}
  iframe{height:300px}
  main{padding:12px}
 }
-
+@media(max-width:380px){
+ .stats-grid{grid-template-columns:1fr}
+}
 </style>
 </head>
 
 <body>
-
 <header>
  <div class="logo">CodeShare <span>CodeLab</span></div>
-
  <div class="header-right">
   <div class="status">● ONLINE</div>
   <button class="account-btn" onclick="openAccount()">
@@ -319,7 +97,6 @@ iframe{
 </header>
 
 <main>
-
  <div class="toolbar">
   <select id="language">
    <option value="html">HTML</option>
@@ -327,17 +104,14 @@ iframe{
    <option value="python">Python</option>
    <option value="cpp" disabled>C++ — скоро</option>
   </select>
-
   <button class="run" onclick="runCode()">▶ Запустить</button>
   <button onclick="clearCode()">Очистить</button>
   <button onclick="saveCode()">Скачать</button>
  </div>
 
  <div class="workspace">
-
   <section class="panel">
    <div class="panel-title">📝 Редактор кода</div>
-
    <textarea id="code" spellcheck="false"><h1>Привет, CodeLab!</h1>
 <p>Мой первый проект работает!</p>
 <button onclick="alert('Работает!')">Нажми меня</button>
@@ -356,7 +130,6 @@ h1 { color: #1674db; }
    <div class="panel-title">🌐 Результат</div>
    <iframe id="preview" sandbox="allow-scripts"></iframe>
   </section>
-
  </div>
 
  <section class="console">
@@ -371,142 +144,106 @@ h1 { color: #1674db; }
    <button onclick="sendPythonInput()">Отправить</button>
   </div>
  </section>
-
 </main>
 
-<!-- ACCOUNT MODAL -->
-
+<!-- ACCOUNT WINDOW -->
 <div class="modal" id="accountModal" onclick="modalBackgroundClick(event)">
-
  <div class="auth-card">
-
   <div class="auth-header">
    <h2>CodeLab Accounts</h2>
    <button class="close-btn" onclick="closeAccount()">×</button>
   </div>
 
-  <!-- AUTH -->
-
   <div id="authSection">
-
    <div class="auth-tabs">
-    <button id="loginTab" class="active" onclick="setAuthMode('login')">
-     Вход
-    </button>
-
-    <button id="registerTab" onclick="setAuthMode('register')">
-     Регистрация
-    </button>
+    <button id="loginTab" class="active" onclick="setAuthMode('login')">Вход</button>
+    <button id="registerTab" onclick="setAuthMode('register')">Регистрация</button>
    </div>
 
    <form class="auth-form" onsubmit="submitAuth(event)">
-
-    <input
-     id="authEmail"
-     type="email"
-     placeholder="Электронная почта"
-     autocomplete="email"
-     required
-    >
-
-    <input
-     id="authPassword"
-     type="password"
-     placeholder="Пароль"
-     autocomplete="current-password"
-     minlength="6"
-     required
-    >
-
-    <input
-     id="authConfirm"
-     type="password"
-     placeholder="Повтори пароль"
-     autocomplete="new-password"
-     minlength="6"
-     style="display:none"
-    >
-
-    <button class="auth-submit" id="authSubmit" type="submit">
-     Войти
-    </button>
-
+    <input id="authEmail" type="email" placeholder="Электронная почта" autocomplete="email" required>
+    <input id="authPassword" type="password" placeholder="Пароль" autocomplete="current-password" minlength="6" required>
+    <input id="authConfirm" type="password" placeholder="Повтори пароль" autocomplete="new-password" minlength="6" style="display:none">
+    <button class="auth-submit" id="authSubmit" type="submit">Войти</button>
    </form>
 
-   <button class="text-btn" onclick="resetPassword()">
-    Забыли пароль?
-   </button>
-
+   <button class="text-btn" onclick="resetPassword()">Забыли пароль?</button>
    <div id="authMessage" class="auth-message"></div>
-
-   <p class="auth-small">
-    Создавая аккаунт, ты получаешь личный профиль CodeShare CodeLab.
-   </p>
-
+   <p class="auth-small">Твой аккаунт CodeShare CodeLab.</p>
   </div>
-
-  <!-- PROFILE -->
 
   <div class="profile" id="profileSection">
-
-   <div class="profile-info">
-    <h3>👤 Мой профиль</h3>
-
-    <p>
-     <span>Email:</span><br>
-     <strong id="profileEmail">—</strong>
-    </p>
-
-    <p>
-     <span>Баланс:</span><br>
-     <strong id="profileTokens">0 токенов</strong>
-    </p>
-
-    <p>
-     <span>Подписка:</span><br>
-     <strong id="profilePlan">FREE</strong>
-    </p>
-
-    <p>
-     <span>Окончание подписки:</span><br>
-     <strong id="profileExpiry">—</strong>
-    </p>
+   <div class="profile-hero">
+    <div class="avatar" id="profileAvatar">U</div>
+    <h3>Мой аккаунт</h3>
+    <div class="profile-email" id="profileEmail">Загрузка...</div>
+    <div class="plan-badge" id="profileBadge">FREE PLAN</div>
    </div>
 
+   <div class="stats-grid">
+    <div class="stat-card">
+     <div class="stat-icon">🪙</div>
+     <div class="stat-label">Баланс токенов</div>
+     <div class="stat-value" id="profileTokens">—</div>
+    </div>
+    <div class="stat-card">
+     <div class="stat-icon">💎</div>
+     <div class="stat-label">Текущий тариф</div>
+     <div class="stat-value" id="profilePlan">—</div>
+    </div>
+   </div>
+
+   <div class="profile-details">
+    <h4>📋 Информация</h4>
+    <div class="detail-row">
+     <span>Email</span>
+     <strong id="detailEmail">—</strong>
+    </div>
+    <div class="detail-row">
+     <span>Регистрация</span>
+     <strong id="profileCreated">—</strong>
+    </div>
+    <div class="detail-row">
+     <span>Подписка до</span>
+     <strong id="profileExpiry">—</strong>
+    </div>
+    <div class="detail-row">
+     <span>ID аккаунта</span>
+     <strong id="profileId">—</strong>
+    </div>
+   </div>
+
+   <div class="profile-actions">
+    <button class="refresh-btn" onclick="loadProfile()">↻ Обновить</button>
+    <button class="logout-btn" onclick="logout()">Выйти</button>
+   </div>
+
+   <p class="profile-note">
+    Баланс и тариф отображаются из базы данных Supabase.
+    Покупки и изменение баланса будут подключены отдельно.
+   </p>
    <div id="profileMessage" class="auth-message"></div>
-
-   <button class="logout-btn" onclick="logout()">
-    Выйти из аккаунта
-   </button>
-
   </div>
-
  </div>
 </div>
 
 <script>
 /* SUPABASE */
+const SUPABASE_URL="https://bgqdsjeoychbsecnmiim.supabase.co";
+const SUPABASE_KEY="sb_publishable_Q1njd0bXdjltGC1ThcdjKw_0ovc7Qcc";
 
-const SUPABASE_URL =
- "https://bgqdsjeoychbsecnmiim.supabase.co";
+const supabaseClient=window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
 
-const SUPABASE_KEY =
- "sb_publishable_Q1njd0bXdjltGC1ThcdjKw_0ovc7Qcc";
-
-const supabaseClient =
- window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
- );
-
-let currentUser = null;
-let authMode = "login";
-
-/* ACCOUNT UI */
+let currentUser=null;
+let authMode="login";
 
 function openAccount(){
  document.getElementById("accountModal").classList.add("active");
  updateAccountUI();
+ if(currentUser)loadProfile();
 }
 
 function closeAccount(){
@@ -514,31 +251,16 @@ function closeAccount(){
 }
 
 function modalBackgroundClick(event){
- if(event.target.id==="accountModal"){
-  closeAccount();
- }
+ if(event.target.id==="accountModal")closeAccount();
 }
 
 function setAuthMode(mode){
  authMode=mode;
-
- document.getElementById("loginTab").classList.toggle(
-  "active",mode==="login"
- );
-
- document.getElementById("registerTab").classList.toggle(
-  "active",mode==="register"
- );
-
- document.getElementById("authConfirm").style.display=
-  mode==="register"?"block":"none";
-
- document.getElementById("authSubmit").textContent=
-  mode==="register"?"Создать аккаунт":"Войти";
-
- document.getElementById("authPassword").autocomplete=
-  mode==="register"?"new-password":"current-password";
-
+ document.getElementById("loginTab").classList.toggle("active",mode==="login");
+ document.getElementById("registerTab").classList.toggle("active",mode==="register");
+ document.getElementById("authConfirm").style.display=mode==="register"?"block":"none";
+ document.getElementById("authSubmit").textContent=mode==="register"?"Создать аккаунт":"Войти";
+ document.getElementById("authPassword").autocomplete=mode==="register"?"new-password":"current-password";
  showAuthMessage("");
 }
 
@@ -549,22 +271,11 @@ function showAuthMessage(message,error=false){
 }
 
 function updateAccountUI(){
- const authSection=document.getElementById("authSection");
- const profileSection=document.getElementById("profileSection");
- const buttonText=document.getElementById("accountButtonText");
-
- if(currentUser){
-  authSection.style.display="none";
-  profileSection.style.display="block";
-  buttonText.textContent="Мой профиль";
- }else{
-  authSection.style.display="block";
-  profileSection.style.display="none";
-  buttonText.textContent="Войти";
- }
+ const loggedIn=!!currentUser;
+ document.getElementById("authSection").style.display=loggedIn?"none":"block";
+ document.getElementById("profileSection").style.display=loggedIn?"block":"none";
+ document.getElementById("accountButtonText").textContent=loggedIn?"Мой профиль":"Войти";
 }
-
-/* REGISTRATION AND LOGIN */
 
 async function submitAuth(event){
  event.preventDefault();
@@ -572,10 +283,9 @@ async function submitAuth(event){
  const email=document.getElementById("authEmail").value.trim();
  const password=document.getElementById("authPassword").value;
  const confirm=document.getElementById("authConfirm").value;
-
  const submit=document.getElementById("authSubmit");
 
- if(authMode==="register" && password!==confirm){
+ if(authMode==="register"&&password!==confirm){
   showAuthMessage("Пароли не совпадают.",true);
   return;
  }
@@ -584,92 +294,61 @@ async function submitAuth(event){
  submit.textContent="Подождите...";
 
  try{
-
   if(authMode==="register"){
-
    const {data,error}=await supabaseClient.auth.signUp({
-    email,
-    password,
-    options:{
-     emailRedirectTo:location.origin
-    }
+    email,password,
+    options:{emailRedirectTo:location.origin}
    });
-
    if(error)throw error;
 
    if(data.session){
     showAuthMessage("Аккаунт создан! Ты вошёл в систему.");
    }else{
-    showAuthMessage(
-     "Аккаунт создан! Проверь почту и подтверди регистрацию."
-    );
+    showAuthMessage("Аккаунт создан! Проверь почту и подтверди регистрацию.");
    }
-
   }else{
-
-   const {error}=await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-   });
-
+   const {error}=await supabaseClient.auth.signInWithPassword({email,password});
    if(error)throw error;
-
    showAuthMessage("Вход выполнен!");
-
   }
-
  }catch(error){
   showAuthMessage(error.message,true);
  }finally{
   submit.disabled=false;
-  submit.textContent=
-   authMode==="register"?"Создать аккаунт":"Войти";
+  submit.textContent=authMode==="register"?"Создать аккаунт":"Войти";
  }
 }
 
-/* PASSWORD RESET */
-
 async function resetPassword(){
-
  const email=document.getElementById("authEmail").value.trim();
-
  if(!email){
   showAuthMessage("Сначала введи свою электронную почту.",true);
   return;
  }
-
  try{
-
-  const {error}=await supabaseClient.auth.resetPasswordForEmail(
-   email,
-   {
-    redirectTo:location.origin
-   }
-  );
-
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+   redirectTo:location.origin
+  });
   if(error)throw error;
-
   showAuthMessage("Ссылка для сброса пароля отправлена на почту.");
-
  }catch(error){
   showAuthMessage(error.message,true);
  }
 }
 
 /* PROFILE */
-
 async function loadProfile(){
-
  if(!currentUser)return;
 
- const email=document.getElementById("profileEmail");
- const tokens=document.getElementById("profileTokens");
- const plan=document.getElementById("profilePlan");
- const expiry=document.getElementById("profileExpiry");
  const message=document.getElementById("profileMessage");
-
- email.textContent=currentUser.email||"—";
  message.textContent="Загружаем профиль...";
+
+ document.getElementById("profileEmail").textContent=currentUser.email||"—";
+ document.getElementById("detailEmail").textContent=currentUser.email||"—";
+ document.getElementById("profileAvatar").textContent=(currentUser.email||"U").charAt(0).toUpperCase();
+ document.getElementById("profileCreated").textContent=currentUser.created_at
+  ?new Date(currentUser.created_at).toLocaleDateString("ru-RU"):"—";
+ document.getElementById("profileId").textContent=currentUser.id.slice(0,8)+"...";
 
  const {data,error}=await supabaseClient
   .from("profiles")
@@ -678,76 +357,57 @@ async function loadProfile(){
   .maybeSingle();
 
  if(error){
-  message.textContent="Не удалось загрузить профиль: "+error.message;
+  message.textContent="Ошибка загрузки: "+error.message;
   return;
  }
 
  if(!data){
-  message.textContent="Профиль пока не найден.";
+  message.textContent="Профиль не найден.";
   return;
  }
 
- tokens.textContent=(data.tokens??0)+" токенов";
- plan.textContent=data.plan||"FREE";
-
- expiry.textContent=data.subscription_expires_at
-  ?new Date(data.subscription_expires_at).toLocaleDateString("ru-RU")
-  :"—";
+ const plan=data.plan||"FREE";
+ document.getElementById("profileTokens").textContent=(data.tokens??0);
+ document.getElementById("profilePlan").textContent=plan;
+ document.getElementById("profileBadge").textContent=plan+" PLAN";
+ document.getElementById("profileExpiry").textContent=data.subscription_expires_at
+  ?new Date(data.subscription_expires_at).toLocaleDateString("ru-RU"):"Не оформлена";
 
  message.textContent="";
 }
 
-/* AUTH STATE */
-
 function updateUser(user){
  currentUser=user||null;
  updateAccountUI();
-
- if(currentUser){
-  loadProfile();
- }
+ if(currentUser)loadProfile();
 }
 
 async function initAuth(){
-
  const {data,error}=await supabaseClient.auth.getSession();
-
- if(error){
-  console.error(error);
- }
-
+ if(error)console.error(error);
  updateUser(data.session?.user||null);
 
- supabaseClient.auth.onAuthStateChange(
-  (event,session)=>{
-   updateUser(session?.user||null);
-
-   if(event==="PASSWORD_RECOVERY"){
-    openAccount();
-    showAuthMessage("Введи новый пароль после перехода по ссылке из письма.");
-   }
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+  updateUser(session?.user||null);
+  if(event==="PASSWORD_RECOVERY"){
+   openAccount();
+   showAuthMessage("Перейди к установке нового пароля.");
   }
- );
+ });
 }
 
-/* LOGOUT */
-
 async function logout(){
-
  const {error}=await supabaseClient.auth.signOut();
-
  if(error){
   document.getElementById("profileMessage").textContent=error.message;
   return;
  }
-
  currentUser=null;
  updateAccountUI();
  closeAccount();
 }
 
-/* CODE EDITOR */
-
+/* EDITOR */
 const code=document.getElementById("code");
 const language=document.getElementById("language");
 const preview=document.getElementById("preview");
@@ -758,113 +418,75 @@ const inputLabel=document.getElementById("inputLabel");
 
 let pyodide=null;
 let inputResolve=null;
-let inputQueue=[];
 let runningPython=false;
 
 function runCode(){
-
  const source=code.value;
  const lang=language.value;
-
  inputBox.style.display="none";
  output.textContent="Запуск...";
 
  if(lang==="html"){
   preview.srcdoc=source;
   output.textContent="HTML запущен.";
- }
-
- else if(lang==="javascript"){
-
+ }else if(lang==="javascript"){
   preview.srcdoc=`
    <body style="font-family:Arial;padding:20px">
    <h3>JavaScript</h3>
    <script>
     console.log=(...args)=>{
-     parent.postMessage({
-      type:"log",
-      text:args.map(String).join(" ")
-     },"*");
+     parent.postMessage({type:"log",text:args.map(String).join(" ")},"*");
     };
-
     try{
      ${source}
     }catch(e){
-     parent.postMessage({
-      type:"error",
-      text:e.message
-     },"*");
+     parent.postMessage({type:"error",text:e.message},"*");
     }
    <\/script>
    </body>`;
-
   output.textContent="JavaScript запущен.";
- }
-
- else if(lang==="python"){
+ }else if(lang==="python"){
   runPython(source);
  }
 }
 
 window.addEventListener("message",e=>{
- if(e.data && (e.data.type==="log" || e.data.type==="error")){
+ if(e.data&&(e.data.type==="log"||e.data.type==="error")){
   output.textContent+="\n"+e.data.text;
  }
 });
 
 async function loadPython(){
-
  if(pyodide)return pyodide;
-
  output.textContent="Загружаем Python...";
-
  const script=document.createElement("script");
-
- script.src=
-  "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
-
+ script.src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
  document.head.appendChild(script);
-
  await new Promise((resolve,reject)=>{
   script.onload=resolve;
-  script.onerror=()=>reject(
-   new Error("Не удалось загрузить Python.")
-  );
+  script.onerror=()=>reject(new Error("Не удалось загрузить Python."));
  });
-
  pyodide=await loadPyodide();
-
  return pyodide;
 }
 
 function requestPythonInput(promptText){
-
  return new Promise(resolve=>{
-
   inputResolve=resolve;
-
-  inputLabel.textContent=
-   "⌨ "+(promptText||"Python ожидает ввод:");
-
+  inputLabel.textContent="⌨ "+(promptText||"Python ожидает ввод:");
   inputBox.style.display="block";
   pythonInput.value="";
   pythonInput.focus();
-
  });
 }
 
 function sendPythonInput(){
-
  if(!inputResolve)return;
-
  const value=pythonInput.value;
  const resolve=inputResolve;
-
  inputResolve=null;
-
  output.textContent+="\n> "+value;
  inputBox.style.display="none";
-
  resolve(value);
 }
 
@@ -873,26 +495,19 @@ pythonInput.addEventListener("keydown",e=>{
 });
 
 async function runPython(source){
-
  if(runningPython){
   output.textContent="Python уже выполняется.";
   return;
  }
-
  runningPython=true;
- inputQueue=[];
  inputResolve=null;
  inputBox.style.display="none";
 
  try{
-
   const py=await loadPython();
-
   let logs=[];
-
   py.setStdout({batched:s=>logs.push(s)});
   py.setStderr({batched:s=>logs.push(s)});
-
   py.globals.set("__codelab_input",requestPythonInput);
 
   await py.runPythonAsync(`
@@ -907,7 +522,6 @@ def input(prompt=""):
 `);
 
   output.textContent="Python запущен.\n";
-
   await py.runPythonAsync(source);
 
   if(logs.length){
@@ -915,57 +529,34 @@ def input(prompt=""):
   }else{
    output.textContent+="\nPython выполнен без ошибок.";
   }
-
  }catch(e){
-
   output.textContent+="\nОшибка: "+e.message;
-
  }finally{
-
   runningPython=false;
   inputBox.style.display="none";
-
  }
 }
 
 function clearCode(){
-
  code.value="";
  output.textContent="Редактор очищен.";
  inputBox.style.display="none";
-
 }
 
 function saveCode(){
-
- const ext={
-  html:"html",
-  javascript:"js",
-  python:"py",
-  cpp:"cpp"
- }[language.value];
-
- const blob=new Blob(
-  [code.value],
-  {type:"text/plain"}
- );
-
+ const ext={html:"html",javascript:"js",python:"py",cpp:"cpp"}[language.value];
+ const blob=new Blob([code.value],{type:"text/plain"});
  const url=URL.createObjectURL(blob);
  const a=document.createElement("a");
-
  a.href=url;
  a.download="code."+ext;
  a.click();
-
  URL.revokeObjectURL(url);
 }
 
 /* START */
-
 runCode();
 initAuth();
-
 </script>
-
 </body>
 </html>
