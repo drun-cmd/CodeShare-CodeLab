@@ -1,0 +1,219 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeShare CodeLab</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ background:#080d18;color:#e8efff;
+ font-family:Arial,sans-serif;min-height:100vh
+}
+header{
+ padding:16px 20px;background:#101827;
+ border-bottom:1px solid #26334a;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;flex-wrap:wrap
+}
+.logo{font-size:21px;font-weight:bold}
+.logo span{color:#55a5ff}
+main{padding:18px;max-width:1300px;margin:auto}
+.toolbar{
+ display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px
+}
+select,button{
+ background:#17243a;color:white;border:1px solid #344661;
+ border-radius:8px;padding:11px 15px;font-size:14px
+}
+button{cursor:pointer}
+button:hover{background:#263b5c}
+.run{background:#1674db;border:0;font-weight:bold}
+.workspace{
+ display:grid;grid-template-columns:1fr 1fr;gap:14px
+}
+.panel{
+ background:#101827;border:1px solid #26334a;
+ border-radius:12px;overflow:hidden;min-width:0
+}
+.panel-title{
+ padding:13px 15px;border-bottom:1px solid #26334a;
+ font-weight:bold
+}
+textarea{
+ width:100%;height:420px;resize:vertical;
+ background:#080d18;color:#b9d8ff;
+ border:0;outline:none;padding:17px;
+ font:14px/1.6 monospace;tab-size:2
+}
+iframe{
+ width:100%;height:420px;background:white;border:0
+}
+.console{
+ margin-top:14px;background:#101827;
+ border:1px solid #26334a;border-radius:12px;
+ min-height:110px
+}
+.console pre{
+ padding:15px;white-space:pre-wrap;
+ overflow-wrap:anywhere;color:#9be7ae;
+ font:13px/1.6 monospace
+}
+.status{color:#8fa4c4;font-size:12px}
+@media(max-width:750px){
+ .workspace{grid-template-columns:1fr}
+ textarea{height:300px}
+ iframe{height:300px}
+ main{padding:12px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">CodeShare <span>CodeLab</span></div>
+ <div class="status">● ONLINE</div>
+</header>
+
+<main>
+ <div class="toolbar">
+  <select id="language">
+   <option value="html">HTML</option>
+   <option value="javascript">JavaScript</option>
+   <option value="python">Python</option>
+   <option value="cpp" disabled>C++ — скоро</option>
+  </select>
+  <button class="run" onclick="runCode()">▶ Запустить</button>
+  <button onclick="clearCode()">Очистить</button>
+  <button onclick="saveCode()">Скачать</button>
+ </div>
+
+ <div class="workspace">
+  <section class="panel">
+   <div class="panel-title">📝 Редактор кода</div>
+   <textarea id="code" spellcheck="false"><h1>Привет, CodeLab!</h1>
+<p>Мой первый проект работает!</p>
+<button onclick="alert('Работает!')">Нажми меня</button>
+
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  padding: 40px;
+}
+h1 { color: #1674db; }
+</style></textarea>
+  </section>
+
+  <section class="panel">
+   <div class="panel-title">🌐 Результат</div>
+   <iframe id="preview" sandbox="allow-scripts"></iframe>
+  </section>
+ </div>
+
+ <section class="console">
+  <div class="panel-title">⌨ Консоль</div>
+  <pre id="output">CodeLab готов к работе.</pre>
+ </section>
+</main>
+
+<script>
+const code = document.getElementById("code");
+const language = document.getElementById("language");
+const preview = document.getElementById("preview");
+const output = document.getElementById("output");
+
+function runCode(){
+ const source = code.value;
+ const lang = language.value;
+ output.textContent = "Запуск...";
+
+ if(lang === "html"){
+  preview.srcdoc = source;
+  output.textContent = "HTML запущен.";
+ }
+ else if(lang === "javascript"){
+  preview.srcdoc = `
+   <body style="font-family:Arial;padding:20px">
+   <h3>JavaScript</h3>
+   <script>
+    const oldLog = console.log;
+    console.log = (...args) => {
+     parent.postMessage({
+      type:"log",
+      text:args.map(String).join(" ")
+     },"*");
+    };
+    try {
+     ${source}
+    } catch(e) {
+     parent.postMessage({
+      type:"error",
+      text:e.message
+     },"*");
+    }
+   <\/script>
+   </body>`;
+  output.textContent = "JavaScript запущен.";
+ }
+ else if(lang === "python"){
+  runPython(source);
+ }
+}
+
+window.addEventListener("message",e=>{
+ if(e.data && (e.data.type==="log" || e.data.type==="error")){
+  output.textContent += "\n" + e.data.text;
+ }
+});
+
+async function runPython(source){
+ output.textContent = "Загружаем Python...";
+ try{
+  if(!window.pyodide){
+   const script = document.createElement("script");
+   script.src = "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+   document.head.appendChild(script);
+   await new Promise((resolve,reject)=>{
+    script.onload=resolve;
+    script.onerror=reject;
+   });
+   window.pyodide = await loadPyodide();
+  }
+
+  let logs=[];
+  window.pyodide.setStdout({batched:s=>logs.push(s)});
+  window.pyodide.setStderr({batched:s=>logs.push(s)});
+  await window.pyodide.runPythonAsync(source);
+  output.textContent=logs.join("\n") || "Python выполнен без ошибок.";
+ }catch(e){
+  output.textContent="Ошибка: "+e.message;
+ }
+}
+
+function clearCode(){
+ code.value="";
+ output.textContent="Редактор очищен.";
+}
+
+function saveCode(){
+ const ext={
+  html:"html",
+  javascript:"js",
+  python:"py",
+  cpp:"cpp"
+ }[language.value];
+
+ const blob=new Blob([code.value],{type:"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="code."+ext;
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+runCode();
+</script>
+</body>
+</html>
