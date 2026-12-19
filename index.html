@@ -13,13 +13,14 @@ body{background:#080d18;color:#e8efff;font-family:Arial,sans-serif;min-height:10
 header{padding:16px 20px;background:#101827;border-bottom:1px solid #26334a;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{font-size:21px;font-weight:bold}
 .logo span{color:#55a5ff}
-.header-right{display:flex;align-items:center;gap:10px}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 main{padding:18px;max-width:1300px;margin:auto}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 select,button,input{background:#17243a;color:white;border:1px solid #344661;border-radius:8px;padding:11px 15px;font-size:14px}
 button{cursor:pointer}
 button:hover{background:#263b5c}
 .run,.account-btn,.primary{background:#1674db;border:0;font-weight:bold}
+.shop-btn{background:#7651d5;border:0;font-weight:bold}
 .workspace{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .panel{background:#101827;border:1px solid #26334a;border-radius:12px;overflow:hidden;min-width:0}
 .panel-title{padding:13px 15px;border-bottom:1px solid #26334a;font-weight:bold}
@@ -73,11 +74,34 @@ iframe{width:100%;height:420px;background:white;border:0}
 .logout-btn{background:#512d39;border-color:#75404d}
 .refresh-btn{background:#17243a}
 .profile-note{font-size:12px;color:#8fa4c4;line-height:1.5;margin-top:13px}
+
+/* STORE */
+.store-card{width:100%;max-width:760px;background:#101827;border:1px solid #344661;border-radius:18px;padding:22px;margin:auto;box-shadow:0 20px 70px #0009}
+.store-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.store-heading h2{font-size:23px}
+.store-description{font-size:13px;color:#8fa4c4;line-height:1.5;margin-bottom:20px}
+.store-section-title{font-size:16px;margin:18px 0 12px}
+.store-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.store-item{background:#080d18;border:1px solid #26334a;border-radius:13px;padding:16px;min-width:0}
+.store-item h3{font-size:17px;margin-bottom:8px}
+.store-item .amount{font-size:23px;font-weight:bold;color:#83c1ff;margin-bottom:7px}
+.store-item .price{color:#9be7ae;font-size:14px;margin-bottom:13px}
+.store-item p{font-size:12px;color:#8fa4c4;line-height:1.5;margin-bottom:13px}
+.store-item button{width:100%;background:#7651d5;border:0;font-weight:bold}
+.store-item.premium{border-color:#3768a0}
+.store-item.ultimate{border-color:#7651d5}
+.store-notice{margin-top:17px;padding:13px;background:#17243a;border:1px solid #344661;border-radius:10px;color:#b9c9e2;font-size:12px;line-height:1.6}
+.store-message{font-size:13px;line-height:1.5;margin-top:13px;color:#9be7ae}
+.store-message.error{color:#ff8585}
 @media(max-width:750px){
  .workspace{grid-template-columns:1fr}
  textarea{height:300px}
  iframe{height:300px}
  main{padding:12px}
+}
+@media(max-width:480px){
+ .store-grid{grid-template-columns:1fr}
+ .store-card{padding:16px}
 }
 @media(max-width:380px){
  .stats-grid{grid-template-columns:1fr}
@@ -90,6 +114,7 @@ iframe{width:100%;height:420px;background:white;border:0}
  <div class="logo">CodeShare <span>CodeLab</span></div>
  <div class="header-right">
   <div class="status">● ONLINE</div>
+  <button class="shop-btn" onclick="openStore()">🛒 Магазин</button>
   <button class="account-btn" onclick="openAccount()">
    <span id="accountButtonText">Войти</span>
   </button>
@@ -215,6 +240,7 @@ h1 { color: #1674db; }
 
    <div class="profile-actions">
     <button class="refresh-btn" onclick="loadProfile()">↻ Обновить</button>
+    <button class="shop-btn" onclick="closeAccount();openStore()">🛒 Магазин</button>
     <button class="logout-btn" onclick="logout()">Выйти</button>
    </div>
 
@@ -224,6 +250,85 @@ h1 { color: #1674db; }
    </p>
    <div id="profileMessage" class="auth-message"></div>
   </div>
+ </div>
+</div>
+
+<!-- STORE WINDOW -->
+<div class="modal" id="storeModal" onclick="storeBackgroundClick(event)">
+ <div class="store-card">
+  <div class="store-heading">
+   <h2>🛒 Магазин CodeLab</h2>
+   <button class="close-btn" onclick="closeStore()">×</button>
+  </div>
+
+  <p class="store-description">
+   Покупай токены и выбирай подходящий тариф CodeShare CodeLab.
+  </p>
+
+  <h3 class="store-section-title">🪙 Пакеты токенов</h3>
+
+  <div class="store-grid">
+   <div class="store-item">
+    <h3>Starter</h3>
+    <div class="amount">100</div>
+    <p>Токенов</p>
+    <div class="price">0.1 TON</div>
+    <button onclick="requestPurchase('100 токенов — 0.1 TON')">Купить</button>
+   </div>
+
+   <div class="store-item">
+    <h3>Basic</h3>
+    <div class="amount">500</div>
+    <p>Токенов</p>
+    <div class="price">0.4 TON</div>
+    <button onclick="requestPurchase('500 токенов — 0.4 TON')">Купить</button>
+   </div>
+
+   <div class="store-item">
+    <h3>Advanced</h3>
+    <div class="amount">1000</div>
+    <p>Токенов</p>
+    <div class="price">0.7 TON</div>
+    <button onclick="requestPurchase('1000 токенов — 0.7 TON')">Купить</button>
+   </div>
+
+   <div class="store-item">
+    <h3>Mega</h3>
+    <div class="amount">5000</div>
+    <p>Токенов</p>
+    <div class="price">3 TON</div>
+    <button onclick="requestPurchase('5000 токенов — 3 TON')">Купить</button>
+   </div>
+  </div>
+
+  <h3 class="store-section-title">💎 Подписки</h3>
+
+  <div class="store-grid">
+   <div class="store-item premium">
+    <h3>⭐ PREMIUM</h3>
+    <div class="amount">0.5 TON</div>
+    <p>Подписка на 30 дней</p>
+    <div class="price">За месяц</div>
+    <button onclick="requestPurchase('PREMIUM — 0.5 TON / 30 дней')">Выбрать PREMIUM</button>
+   </div>
+
+   <div class="store-item ultimate">
+    <h3>💎 ULTIMATE</h3>
+    <div class="amount">1 TON</div>
+    <p>Подписка на 30 дней</p>
+    <div class="price">За месяц</div>
+    <button onclick="requestPurchase('ULTIMATE — 1 TON / 30 дней')">Выбрать ULTIMATE</button>
+   </div>
+  </div>
+
+  <div class="store-notice">
+   <strong>Информация об оплате</strong><br>
+   Магазин пока работает в демонстрационном режиме.
+   Реальная оплата TON, начисление токенов и активация подписок
+   ещё не подключены. Никакие деньги сейчас не списываются.
+  </div>
+
+  <div id="storeMessage" class="store-message"></div>
  </div>
 </div>
 
@@ -248,6 +353,340 @@ function openAccount(){
 
 function closeAccount(){
  document.getElementById("accountModal").classList.remove("active");
+}
+
+function modalBackgroundClick(event){
+ if(event.target.id==="accountModal")closeAccount();
+}
+
+/* STORE */
+function openStore(){
+ document.getElementById("storeModal").classList.add("active");
+ document.getElementById("storeMessage").textContent="";
+}
+
+function closeStore(){
+ document.getElementById("storeModal").classList.remove("active");
+}
+
+function storeBackgroundClick(event){
+ if(event.target.id==="storeModal")closeStore();
+}
+
+function requestPurchase(product){
+ const message=document.getElementById("storeMessage");
+ message.className="store-message";
+ message.textContent=
+  "Выбрано: "+product+". Реальная покупка пока не подключена. Для оплаты потребуется серверная проверка TON.";
+}
+
+function setAuthMode(mode){
+ authMode=mode;
+ document.getElementById("loginTab").classList.toggle("active",mode==="login");
+ document.getElementById("registerTab").classList.toggle("active",mode==="register");
+ document.getElementById("authConfirm").style.display=mode==="register"?"block":"none";
+ document.getElementById("authSubmit").textContent=mode==="register"?"Создать аккаунт":"Войти";
+ document.getElementById("authPassword").autocomplete=mode==="register"?"new-password":"current-password";
+ showAuthMessage("");
+}
+
+function showAuthMessage(message,error=false){
+ const el=document.getElementById("authMessage");
+ el.textContent=message;
+ el.className="auth-message"+(error?" auth-error":"");
+}
+
+function updateAccountUI(){
+ const loggedIn=!!currentUser;
+ document.getElementById("authSection").style.display=loggedIn?"none":"block";
+ document.getElementById("profileSection").style.display=loggedIn?"block":"none";
+ document.getElementById("accountButtonText").textContent=loggedIn?"Мой профиль":"Войти";
+}
+
+async function submitAuth(event){
+ event.preventDefault();
+
+ const email=document.getElementById("authEmail").value.trim();
+ const password=document.getElementById("authPassword").value;
+ const confirm=document.getElementById("authConfirm").value;
+ const submit=document.getElementById("authSubmit");
+
+ if(authMode==="register"&&password!==confirm){
+  showAuthMessage("Пароли не совпадают.",true);
+  return;
+ }
+
+ submit.disabled=true;
+ submit.textContent="Подождите...";
+
+ try{
+  if(authMode==="register"){
+   const {data,error}=await supabaseClient.auth.signUp({
+    email,password,
+    options:{emailRedirectTo:location.origin}
+   });
+   if(error)throw error;
+
+   if(data.session){
+    showAuthMessage("Аккаунт создан! Ты вошёл в систему.");
+   }else{
+    showAuthMessage("Аккаунт создан! Проверь почту и подтверди регистрацию.");
+   }
+  }else{
+   const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   showAuthMessage("Вход выполнен!");
+  }
+ }catch(error){
+  showAuthMessage(error.message,true);
+ }finally{
+  submit.disabled=false;
+  submit.textContent=authMode==="register"?"Создать аккаунт":"Войти";
+ }
+}
+
+async function resetPassword(){
+ const email=document.getElementById("authEmail").value.trim();
+ if(!email){
+  showAuthMessage("Сначала введи свою электронную почту.",true);
+  return;
+ }
+ try{
+  const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+   redirectTo:location.origin
+  });
+  if(error)throw error;
+  showAuthMessage("Ссылка для сброса пароля отправлена на почту.");
+ }catch(error){
+  showAuthMessage(error.message,true);
+ }
+}
+
+/* PROFILE */
+async function loadProfile(){
+ if(!currentUser)return;
+
+ const message=document.getElementById("profileMessage");
+ message.textContent="Загружаем профиль...";
+
+ document.getElementById("profileEmail").textContent=currentUser.email||"—";
+ document.getElementById("detailEmail").textContent=currentUser.email||"—";
+ document.getElementById("profileAvatar").textContent=(currentUser.email||"U").charAt(0).toUpperCase();
+ document.getElementById("profileCreated").textContent=currentUser.created_at
+  ?new Date(currentUser.created_at).toLocaleDateString("ru-RU"):"—";
+ document.getElementById("profileId").textContent=currentUser.id.slice(0,8)+"...";
+
+ const {data,error}=await supabaseClient
+  .from("profiles")
+  .select("email,tokens,plan,subscription_expires_at")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  message.textContent="Ошибка загрузки: "+error.message;
+  return;
+ }
+
+ if(!data){
+  message.textContent="Профиль не найден.";
+  return;
+ }
+
+ const plan=data.plan||"FREE";
+ document.getElementById("profileTokens").textContent=(data.tokens??0);
+ document.getElementById("profilePlan").textContent=plan;
+ document.getElementById("profileBadge").textContent=plan+" PLAN";
+ document.getElementById("profileExpiry").textContent=data.subscription_expires_at
+  ?new Date(data.subscription_expires_at).toLocaleDateString("ru-RU"):"Не оформлена";
+
+ message.textContent="";
+}
+
+function updateUser(user){
+ currentUser=user||null;
+ updateAccountUI();
+ if(currentUser)loadProfile();
+}
+
+async function initAuth(){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error)console.error(error);
+ updateUser(data.session?.user||null);
+
+ supabaseClient.auth.onAuthStateChange((event,session)=>{
+  updateUser(session?.user||null);
+  if(event==="PASSWORD_RECOVERY"){
+   openAccount();
+   showAuthMessage("Перейди к установке нового пароля.");
+  }
+ });
+}
+
+async function logout(){
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){
+  document.getElementById("profileMessage").textContent=error.message;
+  return;
+ }
+ currentUser=null;
+ updateAccountUI();
+ closeAccount();
+}
+
+/* EDITOR */
+const code=document.getElementById("code");
+const language=document.getElementById("language");
+const preview=document.getElementById("preview");
+const output=document.getElementById("output");
+const inputBox=document.getElementById("inputBox");
+const pythonInput=document.getElementById("pythonInput");
+const inputLabel=document.getElementById("inputLabel");
+
+let pyodide=null;
+let inputResolve=null;
+let runningPython=false;
+
+function runCode(){
+ const source=code.value;
+ const lang=language.value;
+ inputBox.style.display="none";
+ output.textContent="Запуск...";
+
+ if(lang==="html"){
+  preview.srcdoc=source;
+  output.textContent="HTML запущен.";
+ }else if(lang==="javascript"){
+  preview.srcdoc=`
+   <body style="font-family:Arial;padding:20px">
+   <h3>JavaScript</h3>
+   <script>
+    console.log=(...args)=>{
+     parent.postMessage({type:"log",text:args.map(String).join(" ")},"*");
+    };
+    try{
+     ${source}
+    }catch(e){
+     parent.postMessage({type:"error",text:e.message},"*");
+    }
+   <\/script>
+   </body>`;
+  output.textContent="JavaScript запущен.";
+ }else if(lang==="python"){
+  runPython(source);
+ }
+}
+
+window.addEventListener("message",e=>{
+ if(e.data&&(e.data.type==="log"||e.data.type==="error")){
+  output.textContent+="\n"+e.data.text;
+ }
+});
+
+async function loadPython(){
+ if(pyodide)return pyodide;
+ output.textContent="Загружаем Python...";
+ const script=document.createElement("script");
+ script.src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js";
+ document.head.appendChild(script);
+ await new Promise((resolve,reject)=>{
+  script.onload=resolve;
+  script.onerror=()=>reject(new Error("Не удалось загрузить Python."));
+ });
+ pyodide=await loadPyodide();
+ return pyodide;
+}
+
+function requestPythonInput(promptText){
+ return new Promise(resolve=>{
+  inputResolve=resolve;
+  inputLabel.textContent="⌨ "+(promptText||"Python ожидает ввод:");
+  inputBox.style.display="block";
+  pythonInput.value="";
+  pythonInput.focus();
+ });
+}
+
+function sendPythonInput(){
+ if(!inputResolve)return;
+ const value=pythonInput.value;
+ const resolve=inputResolve;
+ inputResolve=null;
+ output.textContent+="\n> "+value;
+ inputBox.style.display="none";
+ resolve(value);
+}
+
+pythonInput.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendPythonInput();
+});
+
+async function runPython(source){
+ if(runningPython){
+  output.textContent="Python уже выполняется.";
+  return;
+ }
+ runningPython=true;
+ inputResolve=null;
+ inputBox.style.display="none";
+
+ try{
+  const py=await loadPython();
+  let logs=[];
+  py.setStdout({batched:s=>logs.push(s)});
+  py.setStderr({batched:s=>logs.push(s)});
+  py.globals.set("__codelab_input",requestPythonInput);
+
+  await py.runPythonAsync(`
+import builtins
+import asyncio
+
+async def __codelab_async_input(prompt=""):
+    return await __codelab_input(str(prompt))
+
+def input(prompt=""):
+    return asyncio.run(__codelab_async_input(prompt))
+`);
+
+  output.textContent="Python запущен.\n";
+  await py.runPythonAsync(source);
+
+  if(logs.length){
+   output.textContent+="\n"+logs.join("\n");
+  }else{
+   output.textContent+="\nPython выполнен без ошибок.";
+  }
+ }catch(e){
+  output.textContent+="\nОшибка: "+e.message;
+ }finally{
+  runningPython=false;
+  inputBox.style.display="none";
+ }
+}
+
+function clearCode(){
+ code.value="";
+ output.textContent="Редактор очищен.";
+ inputBox.style.display="none";
+}
+
+function saveCode(){
+ const ext={html:"html",javascript:"js",python:"py",cpp:"cpp"}[language.value];
+ const blob=new Blob([code.value],{type:"text/plain"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="code."+ext;
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+/* START */
+runCode();
+initAuth();
+</script>
+</body>
+</html>
+lassList.remove("active");
 }
 
 function modalBackgroundClick(event){
